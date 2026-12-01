@@ -5,7 +5,7 @@
 2. Качете файла `index.html` чрез **Add file → Upload files → Commit changes**.
 3. Включете страницата от **Settings → Pages → Source: Deploy from a branch → Branch: main / (root) → Save**.
 4. След 1–2 минути тестът е достъпен на адрес: `https://<потребител>.github.io/test-kariera-instruktaji/`
-5. QR кодът на слайд 39 вече сочи към този адрес.
+5. QR кодът на слайд 36 вече сочи към този адрес.
 
 ## Настройки в index.html
 - `PASS = 12` – минималният брой верни отговори за успешен тест.
