@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест – Инструктажи и безопасна работа в кариера</title>
+<style>
+  :root{--dk:#2B3A42;--gr:#D9631B;--lt:#EEF1F3;--tx:#263238;--mu:#5F6F76;--rd:#C0392B;--rdl:#FDECEA;--bd:#DCE1E5}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--tx);background:#F5F6F8;line-height:1.45}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  header{background:var(--lt);border-radius:14px;padding:22px 22px 18px;margin-bottom:18px}
+  .kick{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--gr);text-transform:uppercase}
+  h1{font-size:24px;color:var(--dk);margin:6px 0 8px}
+  header p{margin:0;color:var(--mu);font-size:15px}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  label.name{display:block;font-weight:700;color:var(--dk);margin-bottom:6px}
+  input[type=text]{width:100%;font-size:17px;padding:10px 12px;border:1px solid #C5CCD2;border-radius:8px}
+  .q{font-weight:700;color:var(--dk);margin-bottom:10px;font-size:17px}
+  .q span{display:inline-block;min-width:28px;height:28px;border-radius:50%;background:var(--gr);color:#fff;text-align:center;line-height:28px;font-size:14px;margin-right:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:16px}
+  .opt:hover{background:var(--lt)}
+  .opt input{margin-top:4px;transform:scale(1.25)}
+  .missing{border-color:var(--rd);box-shadow:0 0 0 2px var(--rdl)}
+  .ok{background:#FDF0E6}.bad{background:var(--rdl)}
+  button{font-size:17px;font-weight:700;border:0;border-radius:10px;padding:13px 22px;cursor:pointer;background:var(--gr);color:#fff}
+  button.sec{background:#fff;color:var(--dk);border:1px solid var(--bd)}
+  .err{color:var(--rd);font-weight:700;margin:10px 0}
+  #result{display:none}
+  .score{font-size:44px;font-weight:800;color:var(--dk)}
+  .pass{color:var(--gr);font-weight:800;font-size:22px}.fail{color:var(--rd);font-weight:800;font-size:22px}
+  .meta{color:var(--mu);font-size:15px}
+  .rev{font-size:15px;margin-top:6px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  footer{color:var(--mu);font-size:13px;text-align:center;margin-top:24px}
+  @media print{body{background:#fff}.actions,#quiz{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kick">Проверка на знанията</div>
+    <h1>Инструктажи и безопасна работа в кариера</h1>
+    <p>15 въпроса • по един верен отговор • успешен резултат при най-малко <b id="passTxt"></b> верни отговора</p>
+  </header>
+
+  <form id="quiz" autocomplete="off" novalidate>
+    <div class="card" id="nameCard">
+      <label class="name" for="fio">Име, презиме, фамилия</label>
+      <input type="text" id="fio" placeholder="Трите имена">
+    </div>
+    <div id="qs"></div>
+    <div class="err" id="err"></div>
+    <button type="submit">Предай теста</button>
+  </form>
+
+  <div id="result" class="card">
+    <div class="kick">Резултат</div>
+    <div id="rName" style="font-size:20px;font-weight:700;margin-top:6px"></div>
+    <div class="meta" id="rDate"></div>
+    <div class="score" id="rScore"></div>
+    <div id="rVerdict"></div>
+    <div id="rReview"></div>
+    <div class="actions">
+      <button class="sec" onclick="window.print()">Печат / запис като PDF</button>
+    </div>
+    <p class="meta">Покажете този екран на водещия обучението или го запазете.</p>
+  </div>
+  <footer>Периодично обучение по безопасност и здраве при работа</footer>
+</div>
+
+<script>
+const PASS = 12;            // минимален брой верни отговори
+const SHOW_ANSWERS = true;  // false – след предаване се показва само резултатът
+
+const Q = [
+ [
+  "Колко често се провежда периодичен инструктаж на работещите в кариерата?",
+  [
+   "Не по-рядко от веднъж на 3 месеца",
+   "Веднъж годишно",
+   "Не по-рядко от веднъж на 6 месеца",
+   "Само при промяна на работата"
+  ]
+ ],
+ [
+  "Задължителен ли е ежедневният инструктаж в кариерата?",
+  [
+   "Да – за работещите, пряко заети в кариерата, в началото на всяка смяна",
+   "Не – само периодичен",
+   "Само веднъж седмично",
+   "Само за водачите на самосвали"
+  ]
+ ],
+ [
+  "Каква е минималната продължителност на инструктажите за нов работещ в кариерата (Приложение № 3)?",
+  [
+   "Начален – 2 работни дни; на работното място, вкл. обучение – 10 работни дни",
+   "Начален – 1 работен ден; на работното място – 5 работни дни",
+   "Начален – 1 работен ден; на работното място – 3 работни дни",
+   "Начален и на работното място – по 1 работен ден"
+  ]
+ ],
+ [
+  "Новопостъпил работещ има 18 години стаж в друга кариера. Как се отразява това на продължителността на инструктажите?",
+  [
+   "Не я намалява – прилага се минималната продължителност по Приложение № 3",
+   "Инструктажът на работното място отпада",
+   "Провежда се само начален инструктаж",
+   "Достатъчен е подпис, че е запознат"
+  ]
+ ],
+ [
+  "Как се документира инструктаж на работното място, продължил няколко работни дни?",
+  [
+   "В колоната за дата се вписва периодът „от … до …“; кол. 9 се подписва от ръководителя след успешен изпит",
+   "Вписва се само последният ден",
+   "Вписва се само първият ден",
+   "Води се в отделна тетрадка"
+  ]
+ ],
+ [
+  "Работещ се връща на работа след 60 календарни дни отсъствие. Какво се изисква?",
+  [
+   "Извънреден инструктаж, преди да започне работа",
+   "Нищо – инструктиран е преди отсъствието",
+   "Нов начален инструктаж",
+   "Периодичен инструктаж в рамките на месеца"
+  ]
+ ],
+ [
+  "Пропуснат е ежедневният инструктаж за три дни. Какво се прави?",
+  [
+   "Не се вписва със задна дата; от днес се провежда всяка смяна, на реалната дата",
+   "Попълват се трите дни със съответните дати",
+   "Вписва се един общ ред за трите дни",
+   "Нищо, ако не е имало инцидент"
+  ]
+ ],
+ [
+  "Кога се проверяват челото и стъпалата за надвиснали късове и пукнатини?",
+  [
+   "Преди започване и при подновяване на работата",
+   "Веднъж месечно",
+   "Само след взрив",
+   "Само при видимо свличане"
+  ]
+ ],
+ [
+  "Челен товарач товари самосвал. Кое е правилно?",
+  [
+   "Ковшът не минава над кабината на самосвала; в зоната на действие на машината няма хора",
+   "Ковшът минава над кабината, ако водачът е вътре",
+   "Водачът на самосвала стои до колелата, за да наблюдава",
+   "Товаренето е по-бързо, ако помощник насочва от близо"
+  ]
+ ],
+ [
+  "Самосвал разтоварва на насипище. Кое е правилно?",
+  [
+   "Заден ход само до предпазния вал, при видимост или със сигналист",
+   "Заден ход до самия ръб, за да не остава материал",
+   "Разтоварване на ръба без вал, ако теренът е сух",
+   "Сигналистът стои зад самосвала"
+  ]
+ ],
+ [
+  "Челюстната трошачка е задръстена. Какво се прави?",
+  [
+   "Спиране, изолиране на енергията (изключване, катинар, табела), проверка за липса на енергия, отстраняване по инструкцията",
+   "Избутване с лост отгоре, докато трошачката работи",
+   "Подаване на още материал, за да се избута",
+   "Изчакване някой да застане при пулта и отпушване с ръце"
+  ]
+ ],
+ [
+  "Подаден е сигнал за предстоящ взрив. Какво правите?",
+  [
+   "Напускам опасната зона и отивам в укритие; връщам се след сигнал за отбой и разрешение",
+   "Продължавам работа, ако съм в кабината",
+   "Оставам близо, за да наблюдавам",
+   "Връщам се веднага след взрива"
+  ]
+ ],
+ [
+  "Какво е вярно за праха от кварцов материал (кристален SiO₂)?",
+  [
+   "Най-опасната дихателна фракция е невидима; увреждането (силикоза) се развива след години",
+   "Опасен е само видимият прах",
+   "Вреден е само при поглъщане",
+   "Сухото метене намалява риска"
+  ]
+ ],
+ [
+  "Работещият установи сериозна и непосредствена опасност за живота или здравето. Какво право има по Кодекса на труда (чл. 283)?",
+  [
+   "Да откаже или преустанови работата, като незабавно уведоми прекия ръководител",
+   "Да продължи и да докладва в края на смяната",
+   "Да спре само с писмено разрешение",
+   "Няма такова право"
+  ]
+ ],
+ [
+  "Какво означава „нормализиране на отклонението“?",
+  [
+   "Малко нарушение, повторено много пъти без последствия, започва да изглежда нормално",
+   "Спазване на нормите за безопасност",
+   "Въвеждане на нови правила",
+   "Проверка от контролен орган"
+  ]
+ ]
+];
+const K = "MCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDA=";   // кодирани верни отговори (индекси от 0)
+const ANS = atob(K).split(",").map(Number);
+// фиксирано разместване на верния отговор (еднакво при всяко зареждане)
+const POS = [1, 3, 0, 2, 1, 2, 0, 3, 1, 2, 0, 1, 3, 2, 1];
+Q.forEach((q, i) => { const o = q[1], a = ANS[i], t = POS[i]; [o[a], o[t]] = [o[t], o[a]]; ANS[i] = t; });
+
+document.getElementById("passTxt").textContent = PASS;
+const qs = document.getElementById("qs");
+Q.forEach((q, i) => {
+  const d = document.createElement("div"); d.className = "card"; d.id = "c" + i;
+  d.innerHTML = `<div class="q"><span>${i + 1}</span>${q[0]}</div>` +
+    q[1].map((o, j) => `<label class="opt" id="o${i}_${j}"><input type="radio" name="q${i}" value="${j}"><div>${String.fromCharCode(1072 + j)}) ${o}</div></label>`).join("");
+  qs.appendChild(d);
+});
+
+document.getElementById("quiz").addEventListener("submit", e => {
+  e.preventDefault();
+  const err = document.getElementById("err"); err.textContent = "";
+  const name = document.getElementById("fio").value.trim();
+  document.querySelectorAll(".missing").forEach(x => x.classList.remove("missing"));
+  let missing = [];
+  if (name.split(/\s+/).length < 2) { document.getElementById("nameCard").classList.add("missing"); missing.push("имена"); }
+  const picked = Q.map((_, i) => { const r = document.querySelector(`input[name=q${i}]:checked`); return r ? +r.value : null; });
+  picked.forEach((p, i) => { if (p === null) { document.getElementById("c" + i).classList.add("missing"); missing.push(i + 1); } });
+  if (missing.length) { err.textContent = "Попълнете: " + missing.join(", "); document.querySelector(".missing").scrollIntoView({behavior: "smooth", block: "center"}); return; }
+
+  const score = picked.filter((p, i) => p === ANS[i]).length;
+  document.getElementById("rName").textContent = name;
+  document.getElementById("rDate").textContent = new Date().toLocaleString("bg-BG");
+  document.getElementById("rScore").textContent = `${score} / ${Q.length}`;
+  document.getElementById("rVerdict").innerHTML = score >= PASS ? '<span class="pass">Успешно положен тест</span>' : '<span class="fail">Неуспешен тест – необходимо е повторно запознаване с материала</span>';
+  if (SHOW_ANSWERS) {
+    const wrong = picked.map((p, i) => p === ANS[i] ? null : i).filter(x => x !== null);
+    document.getElementById("rReview").innerHTML = wrong.length ? '<p class="rev"><b>Въпроси с грешен отговор:</b></p>' + wrong.map(i =>
+      `<p class="rev">${i + 1}. ${Q[i][0]}<br><span style="color:#D9631B">✔ ${Q[i][1][ANS[i]]}</span></p>`).join("") : '<p class="rev">Всички отговори са верни.</p>';
+  }
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  window.scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
